@@ -1,0 +1,284 @@
+:root {
+    --bg-page: 244, 246, 249;
+    --bg-surface: 255, 255, 255;
+    --bg-card: 255, 255, 255;
+    --bg-nav: 24, 28, 36;
+    --text-main: 30, 35, 45;
+    --text-muted: 100, 110, 125;
+    --text-light: 248, 250, 252;
+    --accent: 37, 99, 235;
+    --accent-hover: 29, 78, 216;
+    --border-color: 226, 232, 240;
+    --shadow-color: 15, 23, 42;
+    --error-bg: 254, 226, 226;
+    --error-text: 153, 27, 27;
+}
+
+html[data-theme='dark'] {
+    --bg-page: 15, 23, 42;
+    --bg-surface: 30, 41, 59;
+    --bg-card: 30, 41, 59;
+    --text-main: 241, 245, 249;
+    --text-muted: 148, 163, 184;
+    --border-color: 51, 65, 85;
+    --accent: 59, 130, 246;
+    --accent-hover: 96, 165, 250;
+    --error-bg: 69, 10, 10;
+    --error-text: 252, 165, 165;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background-color: rgb(var(--bg-page));
+    color: rgb(var(--text-main));
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Навигация */
+.navbar {
+    background-color: rgb(var(--bg-nav));
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 2px 8px rgba(var(--shadow-color), 0.15);
+}
+
+.navbar a {
+    color: rgb(var(--text-light));
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar a:hover {
+    background-color: rgba(var(--bg-surface), 0.1);
+}
+
+.navbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Основной контейнер */
+.container {
+    max-width: 960px;
+    margin: 2.5rem auto;
+    padding: 0 1.25rem;
+}
+
+h1 {
+    font-size: 1.85rem;
+    margin-bottom: 1.5rem;
+    color: rgb(var(--text-main));
+}
+
+/* Сетка карточек */
+.card-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+/* Карточка (и для списка, и для детальной страницы) */
+.card {
+    background-color: rgb(var(--bg-surface));
+    border: 1px solid rgb(var(--border-color));
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 6px rgba(var(--shadow-color), 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-list .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(var(--shadow-color), 0.1);
+}
+
+.card h1 {
+    margin-bottom: 0.5rem;
+}
+
+.card h3 {
+    font-size: 1.2rem;
+    color: rgb(var(--text-main));
+}
+
+.card p {
+    color: rgb(var(--text-muted));
+    font-size: 0.95rem;
+}
+
+.card p strong {
+    color: rgb(var(--text-main));
+}
+
+/* Кнопки и ссылки-кнопки */
+.btn {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: rgb(var(--accent));
+    color: rgb(var(--text-light));
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: rgb(var(--accent-hover));
+}
+
+/* Страница авторизации */
+body:has(.auth-card) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    background-color: rgb(var(--bg-card));
+    border: 1px solid rgb(var(--border-color));
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.auth-title {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+.auth-subtitle {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: rgb(var(--text-muted));
+}
+
+.auth-error {
+    background-color: rgb(var(--error-bg));
+    color: rgb(var(--error-text));
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--border-color));
+    background-color: transparent;
+    color: rgb(var(--text-main));
+    font-size: 15px;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: rgb(var(--accent));
+    color: #ffffff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.btn-submit:hover {
+    background-color: rgb(var(--accent-hover));
+}
+
+.theme-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 13px;
+}
+
+.theme-link {
+    color: rgb(var(--accent));
+    text-decoration: none;
+}
+
+/* Обёртка для центрирования карточки авторизации без поломки .navbar */
+.auth-wrapper {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.auth-card p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: rgb(var(--text-muted));
+}
+
+.auth-card p strong {
+    color: rgb(var(--text-main));
+}
+
+.form-input option {
+    background-color: rgb(var(--bg-surface));
+    color: rgb(var(--text-main));
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: rgb(var(--accent));
+    box-shadow: 0 0 0 3px rgba(var(--accent), 0.18);
+}
+
+.btn-secondary {
+    margin-top: 10px;
+    background-color: transparent;
+    color: rgb(var(--text-main));
+    border: 1px solid rgb(var(--border-color));
+}
+
+.btn-secondary:hover {
+    background-color: rgba(var(--text-main), 0.06);
+}
+
+.theme-link:hover {
+    text-decoration: underline;
+}

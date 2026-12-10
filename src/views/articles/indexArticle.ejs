@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="<%= theme || 'light' %>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= title %>
+    </title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/favicon.ico">
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/users">Пользователи</a>
+        <a href="/articles">Статьи</a>
+        <div class="navbar-right">
+            <a href="/auth/login">Вход</a>
+            <a href="/auth/register">Регистрация</a>
+            <a href="/theme/light">Light</a>
+            <a href="/theme/dark">Dark</a>
+        </div>
+    </header>
+    <main class="container">
+        <h1>
+            <%= title %>
+        </h1>
+        <% if (articles.length) { %>
+            <ul class="card-list">
+                <% articles.forEach(article=> { %>
+                    <li class="card">
+                        <h3>
+                            <%= article.title %>
+                        </h3>
+                        <p>
+                            <%= article.content.slice(0, 100) %>...
+                        </p>
+                        <a class="btn" href="/articles/<%= article.id %>">Читать далее</a>
+                    </li>
+                    <% }) %>
+            </ul>
+            <% } else { %>
+                <p>Статей пока нет.</p>
+                <% } %>
+    </main>
+</body>
+
+</html>

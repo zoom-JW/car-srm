@@ -1,0 +1,59 @@
+doctype html
+html(lang='ru', data-theme=theme || 'light')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title #{title || 'Регистрация (Passport)'}
+    link(rel='stylesheet', href='/style.css')
+    link(rel='icon', href='/favicon.ico')
+  body
+    main.auth-card
+      h1.auth-title Регистрация (Passport)
+      p.auth-subtitle Создание аккаунта и запуск сессии
+
+      if error
+        div.auth-error= error
+
+      form(method='POST', action='/passport/register')
+        div.form-group
+          label.form-label(for='name') Имя
+          input#name.form-input(
+            type='text',
+            name='name',
+            required,
+            placeholder='Ваше имя'
+          )
+
+        div.form-group
+          label.form-label(for='age') Возраст
+          input#age.form-input(
+            type='number',
+            name='age',
+            min='1',
+            placeholder='25'
+          )
+
+        div.form-group
+          label.form-label(for='email') Email
+          input#email.form-input(
+            type='email',
+            name='email',
+            required,
+            placeholder='user@example.com'
+          )
+
+        div.form-group
+          label.form-label(for='password') Пароль
+          input#password.form-input(
+            type='password',
+            name='password',
+            required,
+            placeholder='••••••••'
+          )
+
+        button.btn-submit(type='submit') Зарегистрироваться
+
+      div.theme-bar
+        a.theme-link(href='/passport/login') Уже есть аккаунт? Войти
+        a.theme-link(href='/theme/light') Light
+        a.theme-link(href='/theme/dark') Dark

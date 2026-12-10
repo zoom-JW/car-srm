@@ -1,0 +1,30 @@
+doctype html
+html(lang='ru', data-theme=theme || 'light')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title #{title || 'Защищённый маршрут'}
+    link(rel='stylesheet', href='/style.css')
+    link(rel='icon', href='/favicon.ico')
+  body
+    main.auth-card
+      h1.auth-title Защищённый раздел (/protected)
+      p.auth-subtitle Сессия активна · Тема: #{theme || 'light'}
+
+      p
+        strong Имя:
+        |  #{user.name}
+      p
+        strong Email:
+        |  #{user.email}
+      p
+        strong Роль:
+        |  #{user.role}
+
+      form(method='POST', action='/passport/logout')
+        button.btn-submit(type='submit') Выйти из сессии
+
+      div.theme-bar
+        a.theme-link(href='/theme/light') Light
+        a.theme-link(href='/theme/dark') Dark
+        a.theme-link(href='/passport/login') Страница входа

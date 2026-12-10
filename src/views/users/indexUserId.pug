@@ -1,0 +1,30 @@
+doctype html
+html(lang="ru", data-theme=theme || 'light')
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+    link(rel="icon", href="/favicon.ico")
+  body
+    header.navbar
+      a(href="/users") Пользователи
+      a(href="/articles") Статьи
+      .navbar-right
+        a(href="/auth/login") Вход
+        a(href="/auth/register") Регистрация
+        a(href="/theme/light") Light
+        a(href="/theme/dark") Dark
+    main.container
+      .card
+        h1= user.name
+        p
+          strong ID: 
+          | #{user.id}
+        p
+          strong Возраст: 
+          | #{user.age}
+        p
+          strong Email: 
+          | #{user.email}
+        a.btn(href="/users") ← Назад к списку
