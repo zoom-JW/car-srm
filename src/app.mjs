@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'url';
 import pug from 'pug';
 import ejs from 'ejs';
 
-import { passport } from './config/passportConfig.mjs';
+import { passport } from './config/passport/passportConfig.mjs';
 import { themeMid } from './middlewares/themeMid.mjs';
 import rootRouter from './routes/rootRouter.mjs';
 import themeRouter from './routes/themeRouter.mjs';
@@ -15,6 +16,7 @@ import passportRouter from './routes/passport/passportRouter.mjs';
 import protectedRouter from './routes/passport/protectedRouter.mjs';
 import usersRouter from './routes/usersRouter.mjs';
 import articlesRouter from './routes/articlesRouter.mjs';
+import dbRouter from './routes/dbRouter.mjs';
 import { errorHandler, notFoundHandler } from './middlewares/errorMid.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -64,6 +66,7 @@ app.use('/passport', passportRouter);
 app.use('/protected', protectedRouter);
 app.use('/users', usersRouter);
 app.use('/articles', articlesRouter);
+app.use('/db', dbRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

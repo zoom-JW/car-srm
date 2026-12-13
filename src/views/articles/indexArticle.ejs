@@ -34,7 +34,7 @@
                             <%= article.title %>
                         </h3>
                         <p>
-                            <%= article.content.slice(0, 100) %>...
+                            <%= (article.content || '').slice(0, 100) %>...
                         </p>
                         <a class="btn" href="/articles/<%= article.id %>">Читать далее</a>
                     </li>

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { usersControllers, userIdControllers } from "../controllers/usersController.mjs";
 import { verifyJwtCookie } from "../middlewares/jwtAuthMid.mjs";
-import { validateUser, validateNumericId } from "../middlewares/validation.mjs";
+import { validateUser, validateObjectId } from "../middlewares/validation.mjs";
 
 const router = Router();
 const { getUsers, createUser } = usersControllers;
@@ -13,7 +13,7 @@ router.route('/')
     .post(verifyJwtCookie, validateCreateUser, createUser);
 
 router.route('/:userId')
-    .all(validateNumericId('userId'))
+    .all(validateObjectId('userId'))
     .get(getUserId)
     .put(verifyJwtCookie, validateUpdateUser, putUserId)
     .delete(verifyJwtCookie, deleteUserId);

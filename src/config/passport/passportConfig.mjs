@@ -1,7 +1,7 @@
 import passport from 'passport';
 import { Strategy as LocalStrategy } from 'passport-local';
 import bcrypt from 'bcryptjs';
-import { userModel } from '../models/userModel.mjs';
+import { userModel } from '../../models/userModel.mjs';
 
 const toSessionUser = (user) => ({
     id: user.id,
@@ -11,11 +11,9 @@ const toSessionUser = (user) => ({
     role: user.role
 });
 
-const findByEmail = (email) =>
-    userModel.getAll().find((item) => item.email.toLowerCase() === email.toLowerCase());
+const findByEmail = (email) => userModel.getByEmail(email);
 
-const findById = (id) =>
-    userModel.getAll().find((item) => Number(item.id) === Number(id));
+const findById = (id) => userModel.getById(id);
 
 const verifyPassword = async (plainPassword, storedPassword) => {
     if (!storedPassword) return false;
@@ -27,12 +25,12 @@ const verifyPassword = async (plainPassword, storedPassword) => {
 
 const registerPassportUser = async ({ name, email, password, age = 18 }) => {
     const normalizedEmail = email.trim().toLowerCase();
-    if (findByEmail(normalizedEmail)) {
+    if (await findByEmail(normalizedEmail)) {
         return { error: 'EXISTS' };
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const created = userModel.create({
+    const created = await userModel.create({
         name: name.trim(),
         age,
         email: normalizedEmail,
@@ -55,7 +53,7 @@ passport.use(
                 const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
                 const rawPassword = typeof password === 'string' ? password : '';
 
-                const user = findByEmail(cleanEmail);
+                const user = await findByEmail(cleanEmail);
                 if (!user) {
                     return done(null, false, { message: 'Неверный email или пароль' });
                 }
@@ -77,9 +75,9 @@ passport.serializeUser((user, done) => {
     done(null, user.id);
 });
 
-passport.deserializeUser((id, done) => {
+passport.deserializeUser(async (id, done) => {
     try {
-        const user = findById(id);
+        const user = await findById(id);
         if (!user) {
             return done(null, false);
         }

@@ -1,4 +1,4 @@
-import { passport, registerPassportUser } from '../../config/passportConfig.mjs';
+import { passport, registerPassportUser } from '../../config/passport/passportConfig.mjs';
 
 const wantsHtml = (req) => Boolean(req.headers.accept?.includes('text/html'));
 

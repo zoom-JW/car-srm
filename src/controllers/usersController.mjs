@@ -4,9 +4,9 @@ const formatUser = (user) =>
     `ID: ${user.id} | Name: ${user.name} | Age: ${user.age} | Email: ${user.email}`;
 
 const usersControllers = {
-    getUsers: (req, res, next) => {
+    getUsers: async (req, res, next) => {
         try {
-            const users = userModel.getAll();
+            const users = await userModel.getAll();
 
             res.status(200).render('users/indexUser.pug', { users, title: 'Список пользователей' });
         } catch (err) {
@@ -14,13 +14,20 @@ const usersControllers = {
         }
     },
 
-    createUser: (req, res, next) => {
+    createUser: async (req, res, next) => {
         try {
-            const { name, age, email } = req.body;
-            const created = userModel.create({
+            const { name, age, email, password, role } = req.body;
+            const existing = await userModel.getByEmail(email);
+            if (existing) {
+                return res.status(409).type('text/plain').send('User with this email already exists');
+            }
+
+            const created = await userModel.create({
                 name: name.trim(),
                 age: Number(age),
-                email: email.trim()
+                email: email.trim().toLowerCase(),
+                password: typeof password === 'string' ? password : '',
+                role: role || 'user'
             });
             res.status(201).type('text/plain').send(`User created -> ${formatUser(created)}`);
         } catch (err) {
@@ -30,10 +37,10 @@ const usersControllers = {
 };
 
 const userIdControllers = {
-    getUserId: (req, res, next) => {
+    getUserId: async (req, res, next) => {
         try {
             const id = req.params.userId || req.params.userID || req.params.id;
-            const user = userModel.getById(id);
+            const user = await userModel.getById(id);
             if (!user) {
                 return res.status(404).type('text/plain').send('Not Found');
             }
@@ -43,14 +50,14 @@ const userIdControllers = {
         }
     },
 
-    putUserId: (req, res, next) => {
+    putUserId: async (req, res, next) => {
         try {
             const id = req.params.userId || req.params.userID || req.params.id;
             const { name, age, email } = req.body;
-            const updated = userModel.update(id, {
+            const updated = await userModel.update(id, {
                 name: name !== undefined ? name.trim() : undefined,
                 age: age !== undefined ? Number(age) : undefined,
-                email: email !== undefined ? email.trim() : undefined
+                email: email !== undefined ? email.trim().toLowerCase() : undefined
             });
             if (!updated) {
                 return res.status(404).type('text/plain').send('Not Found');
@@ -61,10 +68,10 @@ const userIdControllers = {
         }
     },
 
-    deleteUserId: (req, res, next) => {
+    deleteUserId: async (req, res, next) => {
         try {
             const id = req.params.userId || req.params.userID || req.params.id;
-            const deleted = userModel.remove(id);
+            const deleted = await userModel.remove(id);
             if (!deleted) {
                 return res.status(404).type('text/plain').send('Not Found');
             }
