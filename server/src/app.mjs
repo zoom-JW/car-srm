@@ -29,6 +29,26 @@ if (isProduction && !process.env.SESSION_SECRET) {
 
 const app = express();
 
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && (allowedOrigins.includes('*') || allowedOrigins.includes(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+        return res.status(204).send();
+    }
+    return next();
+});
+
 if (isProduction) {
     app.set('trust proxy', 1);
 }
@@ -71,6 +91,9 @@ app.use('/protected', protectedRouter);
 app.use('/users', usersRouter);
 app.use('/articles', articlesRouter);
 app.use('/db', dbRouter);
+app.use(['/api/catalog', '/api/history', '/api/bookings', '/api/worker'], (req, res) => {
+    return res.status(404).json({ message: 'Нет такой базы или запроса (на будущее)' });
+});
 
 app.use(notFoundHandler);
 app.use(errorHandler);

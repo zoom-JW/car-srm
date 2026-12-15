@@ -5,6 +5,7 @@ import {
     getRegisterPage,
     postRegister,
     getCurrentUser,
+    updateCurrentUser,
     logout
 } from '../controllers/authController.mjs';
 import { verifyJwtCookie } from '../middlewares/jwtAuthMid.mjs';
@@ -19,7 +20,9 @@ authRouter.route('/register')
     .get(getRegisterPage)
     .post(postRegister);
 
-authRouter.get('/me', verifyJwtCookie, getCurrentUser);
+authRouter.route('/me')
+    .get(verifyJwtCookie, getCurrentUser)
+    .patch(verifyJwtCookie, updateCurrentUser);
 
 authRouter.route('/logout')
     .get(logout)

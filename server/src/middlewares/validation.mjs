@@ -25,7 +25,7 @@ const validateObjectId = (paramName) => (req, res, next) => {
 
     next();
 };
-const ALLOWED_USER_ROLES = new Set(['user', 'admin', 'editor', 'author']);
+const ALLOWED_USER_ROLES = new Set(['client', 'worker', 'admin']);
 
 const validateUser = {
     validateCreateUser: (req, res, next) => {

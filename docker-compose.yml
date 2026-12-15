@@ -1,23 +1,4 @@
 services:
-  app:
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      - PORT=3000
-      - NODE_ENV=development
-      - MONGODB_URI=mongodb://mongo:27017/express_jwt
-      - JWT_SECRET=${JWT_SECRET:-dev-secret-jwt-key}
-      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
-      - SESSION_SECRET=${SESSION_SECRET:-dev-session-secret-key}
-    volumes:
-      - .:/app
-      - /app/node_modules
-    command: npm run dev
-    depends_on:
-      mongo:
-        condition: service_healthy
-
   mongo:
     image: mongo
     ports:
@@ -30,6 +11,38 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  server:
+    build: ./server
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongo:27017/car_crm
+      - CORS_ORIGIN=http://localhost:5173
+      - JWT_SECRET=${JWT_SECRET:-diploma-dev-jwt-secret}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
+      - SESSION_SECRET=${SESSION_SECRET:-diploma-dev-session-secret}
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    command: npm run dev
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  react:
+    build: ./react
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_PROXY_TARGET=http://server:3000
+    volumes:
+      - ./react:/app
+      - /app/node_modules
+    depends_on:
+      - server
 
 volumes:
   mongo_data:

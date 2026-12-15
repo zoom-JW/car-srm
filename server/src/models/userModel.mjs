@@ -3,17 +3,30 @@ import mongoose from 'mongoose';
 /**
  * Mongoose User Schema
  * - Fields:
- *   - name: String, required, trimmed, 1..100 chars
+ *   - firstName, lastName, name: String
+ *   - login: String, unique, sparse
+ *   - email: String, unique, sparse, lowercase, trimmed
+ *   - phone: String, unique, sparse, trimmed (UA format +380XXXXXXXXX)
+ *   - authMethod: 'email' | 'phone' (primary registration identifier)
  *   - age: Number, default 18, min 1, max 150
- *   - email: String, required, unique, lowercase, trimmed, email format
- *   - password: String (bcrypt hash), default ''
- *   - role: String, enum ['user', 'admin', 'editor', 'author'], default 'user'
+ *   - password: String (bcrypt hash)
+ *   - role: 'client' | 'worker' | 'admin', default 'client'
+ *   - cars: Array of car objects
  * - Indexes:
- *   - email (unique)
- *   - role (ascending)
+ *   - email (unique, sparse), phone (unique, sparse), login (unique, sparse), { role: 1 }
  */
 const userSchema = new mongoose.Schema(
     {
+        firstName: {
+            type: String,
+            trim: true,
+            default: ''
+        },
+        lastName: {
+            type: String,
+            trim: true,
+            default: ''
+        },
         name: {
             type: String,
             required: true,
@@ -21,19 +34,37 @@ const userSchema = new mongoose.Schema(
             minlength: 1,
             maxlength: 100
         },
+        login: {
+            type: String,
+            trim: true,
+            unique: true,
+            sparse: true
+        },
+        email: {
+            type: String,
+            unique: true,
+            sparse: true,
+            lowercase: true,
+            trim: true,
+            match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        },
+        phone: {
+            type: String,
+            unique: true,
+            sparse: true,
+            trim: true,
+            match: /^\+380\d{9}$/
+        },
+        authMethod: {
+            type: String,
+            enum: ['email', 'phone'],
+            default: 'email'
+        },
         age: {
             type: Number,
             default: 18,
             min: 1,
             max: 150
-        },
-        email: {
-            type: String,
-            required: true,
-            unique: true,
-            lowercase: true,
-            trim: true,
-            match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         },
         password: {
             type: String,
@@ -41,8 +72,12 @@ const userSchema = new mongoose.Schema(
         },
         role: {
             type: String,
-            enum: ['user', 'admin', 'editor', 'author'],
-            default: 'user'
+            enum: ['client', 'worker', 'admin'],
+            default: 'client'
+        },
+        cars: {
+            type: [mongoose.Schema.Types.Mixed],
+            default: []
         }
     },
     {
@@ -151,6 +186,22 @@ export const userModel = {
             return null;
         }
         const doc = await User.findOne({ email: email.trim().toLowerCase() }).lean();
+        return normalizeUser(doc);
+    },
+
+    getByPhone: async (phone) => {
+        if (typeof phone !== 'string' || !phone.trim()) {
+            return null;
+        }
+        const doc = await User.findOne({ phone: phone.trim() }).lean();
+        return normalizeUser(doc);
+    },
+
+    getByLogin: async (login) => {
+        if (typeof login !== 'string' || !login.trim()) {
+            return null;
+        }
+        const doc = await User.findOne({ login: login.trim() }).lean();
         return normalizeUser(doc);
     },
 
