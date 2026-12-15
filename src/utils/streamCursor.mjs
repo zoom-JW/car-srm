@@ -6,8 +6,40 @@ const parseBatchSize = (raw, fallback = 50) => {
     return Math.min(parsed, 500);
 };
 
+const waitForDrain = (res) =>
+    new Promise((resolve, reject) => {
+        if (res.destroyed || res.writableEnded) {
+            return resolve();
+        }
+
+        const cleanup = () => {
+            res.off('drain', onDrain);
+            res.off('close', onClose);
+            res.off('error', onError);
+        };
+
+        const onDrain = () => {
+            cleanup();
+            resolve();
+        };
+
+        const onClose = () => {
+            cleanup();
+            resolve();
+        };
+
+        const onError = (err) => {
+            cleanup();
+            reject(err);
+        };
+
+        res.once('drain', onDrain);
+        res.once('close', onClose);
+        res.once('error', onError);
+    });
+
 /**
- * Streams documents from a MongoDB cursor as NDJSON without buffering into an array.
+ * Streams documents from a MongoDB cursor as NDJSON with backpressure support.
  */
 const streamCursorAsNdjson = async (res, cursor, transform = (doc) => doc) => {
     res.status(200);
@@ -20,7 +52,10 @@ const streamCursorAsNdjson = async (res, cursor, transform = (doc) => doc) => {
                 break;
             }
             const payload = transform(doc);
-            res.write(`${JSON.stringify(payload)}\n`);
+            const canContinue = res.write(`${JSON.stringify(payload)}\n`);
+            if (!canContinue) {
+                await waitForDrain(res);
+            }
         }
         if (!res.writableEnded) {
             res.end();

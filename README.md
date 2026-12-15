@@ -189,3 +189,44 @@ npm start        # звичайний запуск (node server.mjs)
   - `docker compose up --build` запускає обидва контейнери (`app-1` і `mongo-1`);
   - у логах `app-1` запускається `nodemon server.mjs`, підключається до бази та слухає порт `3000`;
   - при збереженні змін у коді `nodemon` автоматично перезавантажує сервер і повторно підключається до MongoDB без рестарту контейнера, а створені через API/форми користувачі зберігаються в базі та відображаються на `http://localhost:3000/users`.
+
+---
+
+## 🔄 Рефакторинг на Mongoose, безпека (RBAC) та тестування
+
+### 1. Схеми Mongoose (типи даних, валідація та індексація)
+Усі звернення до бази даних виконуються через моделі **Mongoose** (`User`, `Article`) без прямих викликів `collection.*`:
+
+- **`User`** (`src/models/userModel.mjs`):
+  - `name`: `String`, `required`, `trim`, `minlength: 1`, `maxlength: 100`
+  - `age`: `Number`, `default: 18`, `min: 1`, `max: 150`
+  - `email`: `String`, `required`, `unique: true`, `lowercase`, `trim`, перевірка формату
+  - `password`: `String` (обов'язковий `bcrypt`-хеш)
+  - `role`: `String`, `enum: ['user', 'admin', 'editor', 'author']`, `default: 'user'`
+  - **Індекси**: `email` (унікальний), `{ role: 1 }`
+- **`Article`** (`src/models/articleModel.mjs`):
+  - `title`: `String`, `required`, `trim`, `minlength: 1`, `maxlength: 200`
+  - `content`: `String`, `required`, `trim`, `minlength: 1`
+  - `authorId`: `Mixed`, `required`
+  - `category`: `String`, `default: 'general'`, `trim`, `minlength: 1`, `maxlength: 60`
+  - `published`: `Boolean`, `default: true` (строга boolean-валідація)
+  - **Індекси**: `{ category: 1, published: 1 }`, `{ authorId: 1 }`, `{ createdAt: -1 }`
+
+### 2. Безпека та розмежування прав (RBAC)
+- `checkArticleAccess` (`src/middlewares/articleAccessMid.mjs`) визначає роль **лише** з довіреного контексту (`req.user?.role ?? req.session?.role`) без довіри до заголовка `x-user-role`.
+- `usersRouter.mjs` + `userAccessMid.mjs`:
+  - `POST /users` доступний лише для `admin`;
+  - `PUT /users/:userId` і `DELETE /users/:userId` доступні лише для `admin` або власника облікового запису (`req.user.id === userId`), а зміна `role` — лише для `admin`.
+- Усі способи створення користувачів (`/auth/register`, `/passport/register`, `POST /users`) хешують пароль через `bcryptjs`, а перевірка пароля виконується виключно через `bcrypt.compare`.
+- У `NODE_ENV=production` обов'язково вимагаються `JWT_SECRET` та `SESSION_SECRET`, а для JWT-cookie вмикається `secure: true`.
+- У `src/utils/streamCursor.mjs` реалізовано обробку **backpressure** (`drain`), а в `src/middlewares/errorMid.mjs` — перевірку `res.headersSent`.
+
+### 3. Docker та інтеграційні тести (`Vitest` + `Supertest`)
+- `Dockerfile` використовує `npm ci` для відтворюваного встановлення залежностей.
+- `docker-compose.yml` містить `healthcheck` для `mongo` (`condition: service_healthy`) і прив'язку порту `127.0.0.1:27017:27017`.
+- Тести знаходяться в папці `tests/` (`tests/auth-and-rbac.test.mjs`, `tests/articles-and-streaming.test.mjs`).
+
+Запуск тестів:
+```bash
+npm test
+```

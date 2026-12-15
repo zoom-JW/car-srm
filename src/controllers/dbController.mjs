@@ -26,7 +26,7 @@ const getDbOverview = async (req, res, next) => {
         const collections = collectionsInfo.map((item) => item.name);
         const [users, articles] = await Promise.all([
             User.find({}, '-password').lean(),
-            Article.collection.find({}).toArray()
+            Article.find().lean()
         ]);
 
         return res.status(200).json({
@@ -71,7 +71,7 @@ const getDbArticles = async (req, res, next) => {
             });
         }
 
-        const articles = await Article.collection.find({}).toArray();
+        const articles = await Article.find().lean();
         return res.status(200).json({
             count: articles.length,
             articles

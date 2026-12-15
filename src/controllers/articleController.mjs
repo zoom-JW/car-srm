@@ -36,7 +36,7 @@ const normalizeArticleInput = (body) => ({
     content: body.content.trim(),
     authorId: body.authorId,
     category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'general',
-    published: body.published !== undefined ? Boolean(body.published) : true
+    published: body.published !== undefined ? body.published : true
 });
 
 const articleControllers = {

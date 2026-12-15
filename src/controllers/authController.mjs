@@ -3,9 +3,11 @@ import bcrypt from 'bcryptjs';
 import { JWT_SECRET } from '../middlewares/jwtAuthMid.mjs';
 import { userModel } from '../models/userModel.mjs';
 
+const isProduction = process.env.NODE_ENV === 'production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
 const TOKEN_COOKIE_OPTIONS = {
     httpOnly: true,
+    secure: isProduction,
     sameSite: 'lax',
     maxAge: 60 * 60 * 1000
 };
@@ -21,11 +23,8 @@ const toPublicUser = (user) => ({
 });
 
 const verifyPassword = async (plainPassword, storedPassword) => {
-    if (!storedPassword) return false;
-    if (storedPassword.startsWith('$2a$') || storedPassword.startsWith('$2b$')) {
-        return bcrypt.compare(plainPassword, storedPassword);
-    }
-    return plainPassword === storedPassword;
+    if (!storedPassword || typeof plainPassword !== 'string') return false;
+    return bcrypt.compare(plainPassword, storedPassword);
 };
 
 const issueAuthToken = (res, user) => {

@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { userModel } from '../models/userModel.mjs';
 
 const formatUser = (user) =>
@@ -22,11 +23,12 @@ const usersControllers = {
                 return res.status(409).type('text/plain').send('User with this email already exists');
             }
 
+            const passwordHash = await bcrypt.hash(password, 10);
             const created = await userModel.create({
                 name: name.trim(),
                 age: Number(age),
                 email: email.trim().toLowerCase(),
-                password: typeof password === 'string' ? password : '',
+                password: passwordHash,
                 role: role || 'user'
             });
             res.status(201).type('text/plain').send(`User created -> ${formatUser(created)}`);
@@ -53,11 +55,19 @@ const userIdControllers = {
     putUserId: async (req, res, next) => {
         try {
             const id = req.params.userId || req.params.userID || req.params.id;
-            const { name, age, email } = req.body;
+            const { name, age, email, password, role } = req.body;
+
+            if (role !== undefined && req.user?.role !== 'admin') {
+                return res.status(403).type('text/plain').send('Forbidden: only admin can change role');
+            }
+
+            const passwordHash = password !== undefined ? await bcrypt.hash(password, 10) : undefined;
             const updated = await userModel.update(id, {
                 name: name !== undefined ? name.trim() : undefined,
                 age: age !== undefined ? Number(age) : undefined,
-                email: email !== undefined ? email.trim().toLowerCase() : undefined
+                email: email !== undefined ? email.trim().toLowerCase() : undefined,
+                password: passwordHash,
+                role
             });
             if (!updated) {
                 return res.status(404).type('text/plain').send('Not Found');

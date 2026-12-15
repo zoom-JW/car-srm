@@ -16,11 +16,8 @@ const findByEmail = (email) => userModel.getByEmail(email);
 const findById = (id) => userModel.getById(id);
 
 const verifyPassword = async (plainPassword, storedPassword) => {
-    if (!storedPassword) return false;
-    if (storedPassword.startsWith('$2a$') || storedPassword.startsWith('$2b$')) {
-        return bcrypt.compare(plainPassword, storedPassword);
-    }
-    return plainPassword === storedPassword;
+    if (!storedPassword || typeof plainPassword !== 'string') return false;
+    return bcrypt.compare(plainPassword, storedPassword);
 };
 
 const registerPassportUser = async ({ name, email, password, age = 18 }) => {
